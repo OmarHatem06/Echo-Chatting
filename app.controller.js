@@ -6,7 +6,7 @@ export const bootstrap = async (app, express) => {
   app.use(express.json());
   app.use(
     cors({
-      origin: "https://echo-front-psi.vercel.app/",
+      origin: "https://echo-front-psi.vercel.app",
       credentials: true,
     }),
   );
