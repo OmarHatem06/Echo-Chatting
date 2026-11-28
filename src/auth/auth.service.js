@@ -8,22 +8,14 @@ export const Signup = async (req, res) => {
 
   const existes = await UserModel.findOne({ email });
   if (existes) throw new Error("user Already exists");
-  //const otp = await GenerateOtp();
+
   const newUser = await UserModel.create({
     username,
     phoneNumber,
     password,
     email,
-    //ConfirmOTP: otp,
   });
-  /* SendEmailEvent.emit("ConfirmEmail", {
-    data: {
-      to: email,
-      username,
-      subject: "OTP Verification",
-      confirmOTP: otp,
-    },
-  });*/
+
   return res
     .status(200)
     .json({ message: "user is created succesfully", data: { newUser } });
