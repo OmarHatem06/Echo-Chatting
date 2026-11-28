@@ -23,13 +23,13 @@ export const UserSchema = new Schema(
       required: true,
       unique: true,
     },
-    isConfirmed: {
+    /* isConfirmed: {
       type: Boolean,
       default: false,
-    },
+    },*/
     ConfirmOTP: {
       type: String,
-      required: true,
+      //required: true,
     },
     ConfirmedAt: {
       type: Date,

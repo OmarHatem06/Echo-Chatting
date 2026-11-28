@@ -8,22 +8,22 @@ export const Signup = async (req, res) => {
 
   const existes = await UserModel.findOne({ email });
   if (existes) throw new Error("user Already exists");
-  const otp = await GenerateOtp();
+  //const otp = await GenerateOtp();
   const newUser = await UserModel.create({
     username,
     phoneNumber,
     password,
     email,
-    ConfirmOTP: otp,
+    //ConfirmOTP: otp,
   });
-  SendEmailEvent.emit("ConfirmEmail", {
+  /* SendEmailEvent.emit("ConfirmEmail", {
     data: {
       to: email,
       username,
       subject: "OTP Verification",
       confirmOTP: otp,
     },
-  });
+  });*/
   return res
     .status(200)
     .json({ message: "user is created succesfully", data: { newUser } });
@@ -42,7 +42,7 @@ export const confirmOTP = async (req, res) => {
 };
 export const login = async (req, res) => {
   const { email, password } = req.body;
-  const user = await UserModel.findOne({ email, password, isConfirmed: true });
+  const user = await UserModel.findOne({ email, password });
   if (!user) throw new Error("user not found");
 
   const { AccessToken } = getSignature(user);
