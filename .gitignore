@@ -1,0 +1,17 @@
+# Environment / secrets
+.env
+.env.*
+*.env
+!.env.example
+!.env.sample
+src/Config/*.env
+src/Config/.env*
+
+# Dependencies
+node_modules/
+
+# Runtime/uploads
+uploads/
+logs/
+
+.vercel
