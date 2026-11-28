@@ -4,7 +4,7 @@ import { generateOtpTemplate } from "./HTMLtemplate.js";
 
 export const SendEmailEvent = new EventEmitter();
 
-SendEmailEvent.on("ConfirmEmail", async ({ data }) => {
+/*SendEmailEvent.on("ConfirmEmail", async ({ data }) => {
   data.html = generateOtpTemplate({
     email: data.to,
     username: data.username,
@@ -13,4 +13,4 @@ SendEmailEvent.on("ConfirmEmail", async ({ data }) => {
   });
 
   await sendEmail(data);
-});
+});*/
