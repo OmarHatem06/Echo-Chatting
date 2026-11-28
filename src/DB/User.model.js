@@ -27,10 +27,10 @@ export const UserSchema = new Schema(
       type: Boolean,
       default: false,
     },*/
-    ConfirmOTP: {
-      type: String,
-      //required: true,
-    },
+    //ConfirmOTP: {
+    //type: String,
+    //required: true,
+    //},
     ConfirmedAt: {
       type: Date,
     },
