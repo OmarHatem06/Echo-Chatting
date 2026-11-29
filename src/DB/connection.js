@@ -1,9 +1,10 @@
 import mongoose from "mongoose";
+import { DB_URL } from "../Config/Config.service.js";
 
 export const ConnectDB = async () => {
   try {
     await mongoose.connect(
-      "mongodb+srv://omarhatem:981975@cluster0.lmtm0cy.mongodb.net/chatting_App",
+      DB_URL,
       {
         serverSelectionTimeoutMS: 5000,
       },

@@ -46,3 +46,6 @@ router.patch(
   localfileUpload({ Validation: [...fileValidator.image] }).single("upload"),
   UserService.uploadGroupPic,
 );
+
+router.post("/leave/group/:GroupId", UserService.LeavGroup);
+router.post("/kick/:GroupId", UserService.Kick);
