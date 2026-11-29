@@ -49,3 +49,5 @@ router.patch(
 
 router.post("/leave/group/:GroupId", UserService.LeavGroup);
 router.post("/kick/:GroupId", UserService.Kick);
+router.delete("/delete/message/:messageId", UserService.deletemsg);
+router.delete("/delete/groupmessage/:messageId", UserService.deleteGroupMsg);

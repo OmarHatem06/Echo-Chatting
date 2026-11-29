@@ -4,7 +4,7 @@ import { registerChat } from "./chat.js";
 import {
   addConnection,
   removeConnection,
-  getOnlineUsersIds
+  getOnlineUsersIds,
 } from "./connected.users.js";
 
 export const initializeSocket = (httpServer) => {
@@ -32,8 +32,6 @@ export const initializeSocket = (httpServer) => {
       io.emit("userOnline", { userId: user._id, Online: true });
     }
 
-    // Give the newly connected client the current online list so it can show
-    // the correct state for people who connected before it did.
     socket.emit("onlineUsers", { userIds: getOnlineUsersIds() });
 
     registerChat(io, socket);

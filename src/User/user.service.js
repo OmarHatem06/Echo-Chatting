@@ -240,3 +240,23 @@ export const Kick = async (req, res) => {
 
   return res.status(201).json({ message: "user is kicked successfully" });
 };
+
+export const deletemsg = async (req, res) => {
+  const { messageId } = req.params;
+  const message = await MessageModel.findById(messageId);
+  if (!message) throw new Error("message not found");
+  if (String(message.senderId) != String(req.user._id))
+    throw new Error("you are not authorized to delete this message");
+  await MessageModel.findByIdAndDelete(messageId);
+  return res.status(200).json({ message: "message deleted successfully" });
+};
+
+export const deleteGroupMsg = async (req, res) => {
+  const { messageId } = req.params;
+  const message = await GroupMessageModel.findById(messageId);
+  if (!message) throw new Error("message not found");
+  if (String(message.senderId) != String(req.user._id))
+    throw new Error("you are not authorized to delete this message");
+  await GroupMessageModel.findByIdAndDelete(messageId);
+  return res.status(200).json({ message: "message deleted successfully" });
+};
