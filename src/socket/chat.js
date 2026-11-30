@@ -66,6 +66,9 @@ export const registerChat = async (io, socket) => {
       );
       socket.join(conversation._id.toString());
       const Messagepayload = {
+        // Without the id the sender's optimistic row cannot be deleted and
+        // the recipient cannot match it against the stored message.
+        _id: newMessage._id,
         receiverId: receiver._id,
         senderId: user._id,
         content: newMessage.content,
@@ -264,6 +267,113 @@ export const registerChat = async (io, socket) => {
         usrername: user.username,
       });
       ack({ success: true, message: "you left this group successfully" });
+    } catch (error) {
+      ack({ success: false, message: error.message });
+    }
+  });
+  socket.on("kickUser", async (data, ack) => {
+    try {
+      const userExist = await UserModel.findById(data.userId);
+      if (!userExist) throw new Error("user does not exist");
+      const group = await GroupModel.findById(data.groupId);
+      if (!group) throw new Error("group not found");
+      if (String(group.CreatedBy) != String(user._id))
+        throw new Error("you are not authorized to do this action");
+      if (
+        !group.Members.some(
+          (member) => String(member) === String(data.userId),
+        )
+      )
+        throw new Error("user not found in the group");
+
+      await group.updateOne({ $pull: { Members: data.userId } });
+      const payload = {
+        userId: userExist._id,
+        groupId: group._id,
+        usrername: userExist.username,
+      };
+      // The group room keeps open chats in sync; the personal room makes sure
+      // the kicked user is notified even when that group is not open.
+      // Socket.IO dedupes the union, so a user in both rooms gets one event.
+      io.to(`${group._id}`).to(`${userExist._id}`).emit("kickMember", payload);
+      ack({
+        success: true,
+        message: `${userExist.username} is kicked successfully`,
+      });
+    } catch (error) {
+      ack({ success: false, message: error.message });
+    }
+  });
+  socket.on("deleteMessage", async (data, ack) => {
+    try {
+      const message = await MessageModel.findById(data.messageId);
+      if (!message) throw new Error("message not found");
+      if (String(message.senderId) != String(user._id))
+        throw new Error("you are not authorized to delete this message");
+      await MessageModel.findByIdAndDelete(message._id);
+      io.to(`${message.ConversationId}`).emit("deletedmessage", {
+        messageId: message._id,
+        ConversationId: message.ConversationId,
+        deletedBy: user._id,
+      });
+      ack({ success: true, data: "message is deleted successfully" });
+    } catch (error) {
+      ack({ success: false, message: error.message });
+    }
+  });
+  socket.on("deleteGroupMessage", async (data, ack) => {
+    try {
+      const message = await GroupMessageModel.findById(data.messageId);
+      if (!message) throw new Error("message not found");
+      if (String(message.senderId) != String(user._id))
+        throw new Error("you are not authorized to delete this message");
+      await GroupMessageModel.findByIdAndDelete(message._id);
+      io.to(`${message.groupId}`).emit("messageIsdeleted", {
+        messageId: message._id,
+        groupId: message.groupId,
+        deletedBy: user._id,
+      });
+      ack({
+        success: true,
+        message: `message is deleted successfully`,
+      });
+    } catch (error) {
+      ack({ success: false, message: error.message });
+    }
+  });
+  socket.on("AddMember", async (data, ack) => {
+    try {
+      const member = await UserModel.findById(data.memberId);
+      if (!member) throw new Error("user does not exist");
+      const group = await GroupModel.findOne({
+        _id: data.GroupId,
+        Members: { $in: user._id },
+      });
+      if (!group) throw new Error("You Are not Authorized");
+      const alreadyIn = await GroupModel.findOne({
+        _id: data.GroupId,
+        Members: { $in: data.memberId },
+      });
+      if (alreadyIn) throw new Error("User Already in the group");
+      await group.updateOne({
+        $push: { Members: member._id },
+      });
+
+      // Existing members update their open chat; the new member gets the
+      // group pushed into their sidebar immediately.
+      io.to(`${group._id}`).emit("groupMemberAdded", {
+        groupId: String(group._id),
+        userId: String(member._id),
+        username: member.username,
+      });
+      io.to(`${member._id}`).emit("groupAdded", {
+        groupId: String(group._id),
+        username: group.GroupName,
+      });
+      ack({
+        success: true,
+        message: `${member.username} is added successfully`,
+      });
     } catch (error) {
       ack({ success: false, message: error.message });
     }
