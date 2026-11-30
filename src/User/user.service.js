@@ -81,24 +81,6 @@ export const CreateGroup = async (req, res) => {
 
   return res.status(200).json({ data: group });
 };
-export const Addmember = async (req, res) => {
-  const { GroupId } = req.params;
-  const { MemberId } = req.body;
-  const Authorized = await GroupModel.findOne({
-    _id: GroupId,
-    Members: { $in: req.user._id },
-  });
-  if (!Authorized) throw new Error("You Are not Authorized");
-  const alreadyIn = await GroupModel.findOne({ Members: { $in: MemberId } });
-  if (alreadyIn) throw new Error("User Already in the group");
-  const AddMember = await GroupModel.updateOne(
-    { _id: GroupId },
-    {
-      $push: { Members: MemberId },
-    },
-  );
-  return res.status(201).json({ message: "user Added Successfully" });
-};
 
 export const GetGroup = async (req, res) => {
   const groups = await GroupModel.find({
@@ -203,60 +185,4 @@ export const uploadGroupPic = async (req, res) => {
       .json({ message: "Group not found or you are not a member" });
   }
   return res.status(200).json({ data: group });
-};
-
-export const LeavGroup = async (req, res) => {
-  const { GroupId } = req.params;
-  const group = await GroupModel.findById(GroupId);
-  if (!group) throw new Error("group not found");
-  const userIn = await GroupModel.findOne({
-    _id: GroupId,
-    Members: { $in: req.user._id },
-  });
-  if (!userIn) throw new Error("user not in this group");
-  await GroupModel.updateOne(
-    { _id: GroupId },
-    {
-      $pull: { Members: req.user._id },
-    },
-  );
-  return res.status(201).json({ message: "you left this group successfully" });
-};
-
-export const Kick = async (req, res) => {
-  const { GroupId } = req.params;
-  const { userId } = req.body;
-  const userExist = await UserModel.findById(userId);
-  if (!userExist) throw new Error("user does not exist");
-  const Group = await GroupModel.findOne({
-    _id: GroupId,
-  });
-  if (String(Group.CreatedBy) != String(req.user._id))
-    throw new Error("you are not authorized to do this action");
-  if (!Group.Members.find((user) => user == userId))
-    throw new Error("user not found in the group");
-
-  await Group.updateOne({ $pull: { Members: userId } });
-
-  return res.status(201).json({ message: "user is kicked successfully" });
-};
-
-export const deletemsg = async (req, res) => {
-  const { messageId } = req.params;
-  const message = await MessageModel.findById(messageId);
-  if (!message) throw new Error("message not found");
-  if (String(message.senderId) != String(req.user._id))
-    throw new Error("you are not authorized to delete this message");
-  await MessageModel.findByIdAndDelete(messageId);
-  return res.status(200).json({ message: "message deleted successfully" });
-};
-
-export const deleteGroupMsg = async (req, res) => {
-  const { messageId } = req.params;
-  const message = await GroupMessageModel.findById(messageId);
-  if (!message) throw new Error("message not found");
-  if (String(message.senderId) != String(req.user._id))
-    throw new Error("you are not authorized to delete this message");
-  await GroupMessageModel.findByIdAndDelete(messageId);
-  return res.status(200).json({ message: "message deleted successfully" });
 };
