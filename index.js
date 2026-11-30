@@ -13,9 +13,7 @@ app.use("/uploads", express.static(__dirname + "/uploads"));
 const port = PORT || 3000;
 await bootstrap(app, express);
 app.get("/", (req, res) => res.send("Hello World!"));
-// Render scans the container for a port. Binding explicitly to 0.0.0.0
-// avoids environments where an unspecified host resolves to IPv6 only.
-export const httpServer = app.listen(port, "0.0.0.0", () =>
+export const httpServer = app.listen(port, () =>
   console.log(`Example app listening on port ${port}!`),
 );
 initializeSocket(httpServer);
