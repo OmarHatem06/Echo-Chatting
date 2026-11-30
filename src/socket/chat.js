@@ -66,8 +66,6 @@ export const registerChat = async (io, socket) => {
       );
       socket.join(conversation._id.toString());
       const Messagepayload = {
-        // Without the id the sender's optimistic row cannot be deleted and
-        // the recipient cannot match it against the stored message.
         _id: newMessage._id,
         receiverId: receiver._id,
         senderId: user._id,
@@ -280,9 +278,7 @@ export const registerChat = async (io, socket) => {
       if (String(group.CreatedBy) != String(user._id))
         throw new Error("you are not authorized to do this action");
       if (
-        !group.Members.some(
-          (member) => String(member) === String(data.userId),
-        )
+        !group.Members.some((member) => String(member) === String(data.userId))
       )
         throw new Error("user not found in the group");
 
@@ -359,15 +355,13 @@ export const registerChat = async (io, socket) => {
         $push: { Members: member._id },
       });
 
-      // Existing members update their open chat; the new member gets the
-      // group pushed into their sidebar immediately.
       io.to(`${group._id}`).emit("groupMemberAdded", {
-        groupId: String(group._id),
-        userId: String(member._id),
+        groupId: group._id,
+        userId: member._id,
         username: member.username,
       });
       io.to(`${member._id}`).emit("groupAdded", {
-        groupId: String(group._id),
+        groupId: group._id,
         username: group.GroupName,
       });
       ack({
