@@ -37,7 +37,6 @@ router.post(
 );
 router.get("/get/myprofile", UserService.getMyProfile);
 router.patch("/update/myprofile", UserService.updateMyProfile);
-router.post("/add/:GroupId", UserService.Addmember);
 router.patch("/update/group/:GroupId", UserService.updateGroup);
 router.post("/react/groupmsg/:messageId", UserService.groupReactToggle);
 router.post("/reactmsg/:messageId", UserService.ReactToggle);
@@ -46,8 +45,3 @@ router.patch(
   localfileUpload({ Validation: [...fileValidator.image] }).single("upload"),
   UserService.uploadGroupPic,
 );
-
-router.post("/leave/group/:GroupId", UserService.LeavGroup);
-router.post("/kick/:GroupId", UserService.Kick);
-router.delete("/delete/message/:messageId", UserService.deletemsg);
-router.delete("/delete/groupmessage/:messageId", UserService.deleteGroupMsg);
