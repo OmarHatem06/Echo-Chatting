@@ -246,4 +246,26 @@ export const registerChat = async (io, socket) => {
       ack({ success: false, data: error });
     }
   });
+  socket.on("leaveGroup", async (data, ack) => {
+    try {
+      const group = await GroupModel.findById(data.groupId);
+      if (!group) throw new Error("group not found");
+      const userIn = await GroupModel.findOne({
+        _id: data.groupId,
+        Members: { $in: user._id },
+      });
+      if (!userIn) throw new Error("user not in this group");
+      await group.updateOne({
+        $pull: { Members: user._id },
+      });
+      io.to(`${data.groupId}`).emit("userLeftGroup", {
+        userId: user._id,
+        groupId: data.groupId,
+        usrername: user.username,
+      });
+      ack({ success: true, message: "you left this group successfully" });
+    } catch (error) {
+      ack({ success: false, message: error.message });
+    }
+  });
 };
