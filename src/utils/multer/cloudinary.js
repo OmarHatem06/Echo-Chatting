@@ -10,8 +10,6 @@ cloudinary.config({
   api_secret: CLOUDINARY_API_SECRET,
 });
 
-/* Uploads one multer memory-storage buffer to Cloudinary. `resource_type:
- * "auto"` lets the SDK handle images, videos and PDFs (raw) correctly. */
 export const uploadFile = (file) =>
   new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
